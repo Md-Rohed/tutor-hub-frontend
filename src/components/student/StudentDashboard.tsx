@@ -14,7 +14,7 @@ export default function StudentDashboard() {
       navigate('/login');
     } else {
       const user = JSON.parse(currentUser);
-      if (user.role !== 'student') {
+      if (user.role?.toLowerCase() !== 'student') {
         navigate('/login');
       }
     }
@@ -38,14 +38,14 @@ export default function StudentDashboard() {
               <CardTitle className="text-3xl">500+</CardTitle>
             </CardHeader>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-3">
               <CardDescription>Subjects Offered</CardDescription>
               <CardTitle className="text-3xl">50+</CardTitle>
             </CardHeader>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-3">
               <CardDescription>Active Listings</CardDescription>

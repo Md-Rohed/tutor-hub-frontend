@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
-import { GraduationCap, Users, Search, FileText, LogOut } from 'lucide-react';
+import { GraduationCap, Users, Search, FileText, LogOut, User } from 'lucide-react';
 
 interface StudentLayoutProps {
   children: ReactNode;
@@ -14,10 +14,12 @@ export default function StudentLayout({ children }: StudentLayoutProps) {
 
   useEffect(() => {
     const currentUser = localStorage.getItem('currentUser');
+
     if (currentUser) {
       const parsed = JSON.parse(currentUser);
-      if (parsed.role !== 'student') {
+      if (parsed.role?.toLowerCase() !== 'student') {
         navigate('/login');
+        return;
       }
       setUser(parsed);
     } else {
@@ -27,13 +29,16 @@ export default function StudentLayout({ children }: StudentLayoutProps) {
 
   const handleLogout = () => {
     localStorage.removeItem('currentUser');
-    navigate('/');
+    localStorage.removeItem('authToken');
+    navigate('/login');
   };
 
   const menuItems = [
+    { path: '/student/dashboard', label: 'Dashboard', icon: Users },
     { path: '/student/tutors', label: 'Tutor Feed', icon: Users },
     { path: '/student/find', label: 'Find Tutor', icon: Search },
     { path: '/student/post', label: 'Post Tuition', icon: FileText },
+    { path: '/student/profile', label: 'Profile', icon: User },
   ];
 
   if (!user) return null;
@@ -73,11 +78,10 @@ export default function StudentLayout({ children }: StudentLayoutProps) {
                     <button
                       key={item.path}
                       onClick={() => navigate(item.path)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                        isActive
-                          ? 'bg-blue-600 text-white'
-                          : 'hover:bg-gray-100 text-gray-700'
-                      }`}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
+                        ? 'bg-blue-600 text-white'
+                        : 'hover:bg-gray-100 text-gray-700'
+                        }`}
                     >
                       <Icon className="size-5" />
                       <span>{item.label}</span>
