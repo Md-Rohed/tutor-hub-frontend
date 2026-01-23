@@ -46,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('authToken');
+    window.location.href = '/login'; // Force navigation to login
   };
 
   const updateUser = (userData: Partial<User>) => {
