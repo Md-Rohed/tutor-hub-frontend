@@ -20,6 +20,7 @@ export default function Register() {
     name: '',
     email: '',
     password: '',
+    phoneNumber: '+880 ',
     // Tutor specific fields
     subjects: '',
     experience: '',
@@ -27,11 +28,30 @@ export default function Register() {
     area: ''
   });
 
+  const validatePhoneNumber = (phone: string): boolean => {
+    // Bangladesh phone number pattern: +880 followed by 10 digits
+    // Accepts formats: +8801XXXXXXXXX or +880 1XXXXXXXXX
+    const phoneRegex = /^\+880\s?1[3-9]\d{8}$/;
+    return phoneRegex.test(phone.replace(/\s/g, ''));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!formData.name || !formData.email || !formData.password || !formData.phoneNumber) {
       toast.error('Please fill in all required fields');
+      return;
+    }
+
+    // Validate phone number
+    if (!validatePhoneNumber(formData.phoneNumber)) {
+      toast.error('Please enter a valid Bangladesh phone number (e.g., +880 1712345678)');
+      return;
+    }
+
+    // Validate password length
+    if (formData.password.length < 8) {
+      toast.error('Password must be at least 8 characters long');
       return;
     }
 
@@ -48,6 +68,7 @@ export default function Register() {
         name: formData.name,
         email: formData.email,
         password: formData.password,
+        phoneNumber: formData.phoneNumber,
         role: role === 'tutor' ? 'TUTOR' : 'STUDENT',
       };
 
@@ -160,8 +181,40 @@ export default function Register() {
                     placeholder="Create a password"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    minLength={8}
                     required
                   />
+                  <p className="text-xs text-muted-foreground">Minimum 8 characters</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phoneNumber">Phone Number *</Label>
+                  <Input
+                    id="phoneNumber"
+                    type="tel"
+                    placeholder="+880 1712345678"
+                    value={formData.phoneNumber}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      // Ensure +880 prefix is always present
+                      if (value.startsWith('+880')) {
+                        setFormData({ ...formData, phoneNumber: value });
+                      } else if (value.length < 5) {
+                        // If user tries to delete prefix, reset to +880 
+                        setFormData({ ...formData, phoneNumber: '+880 ' });
+                      }
+                    }}
+                    onFocus={(e) => {
+                      // Set cursor after +880 prefix
+                      if (e.target.value === '+880 ') {
+                        setTimeout(() => e.target.setSelectionRange(5, 5), 0);
+                      }
+                    }}
+                    pattern="^\+880\s?1[3-9]\d{8}$"
+                    title="Please enter a valid Bangladesh phone number (e.g., +880 1712345678)"
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">Format: +880 1XXXXXXXXX</p>
                 </div>
               </div>
 
