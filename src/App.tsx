@@ -7,6 +7,7 @@ import StudentDashboard from './components/student/StudentDashboard';
 import TutorFeed from './components/student/TutorFeed';
 import FindTutor from './components/student/FindTutor';
 import PostTuition from './components/student/PostTuition';
+import StudentProfile from './components/student/StudentProfile';
 import TutorDashboard from './components/tutor/TutorDashboard';
 import TuitionFeed from './components/tutor/TuitionFeed';
 import TutorProfile from './components/tutor/TutorProfile';
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/student/tutors" element={<TutorFeed />} />
           <Route path="/student/find" element={<FindTutor />} />
           <Route path="/student/post" element={<PostTuition />} />
+          <Route path="/student/profile" element={<StudentProfile />} />
 
           {/* Tutor Routes */}
           <Route path="/tutor/dashboard" element={<TutorDashboard />} />
