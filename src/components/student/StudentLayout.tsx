@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
-import { GraduationCap, Users, Search, FileText, LogOut, User } from 'lucide-react';
+import { GraduationCap, Users, Search, FileText, LogOut, User, Lock } from 'lucide-react';
 
 interface StudentLayoutProps {
   children: ReactNode;
@@ -39,6 +39,7 @@ export default function StudentLayout({ children }: StudentLayoutProps) {
     { path: '/student/find', label: 'Find Tutor', icon: Search },
     { path: '/student/post', label: 'Post Tuition', icon: FileText },
     { path: '/student/profile', label: 'Profile', icon: User },
+    { path: '/student/change-password', label: 'Change Password', icon: Lock },
   ];
 
   if (!user) return null;

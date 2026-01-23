@@ -1,18 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
-import { User, Phone } from 'lucide-react';
+import { User, Phone, Camera } from 'lucide-react';
 import { toast } from 'sonner';
-import { getUserById, updateUserProfile } from '../../api/userApi';
+import Avatar from 'react-avatar';
+import { getUserById, updateUserProfile, getProfileImageUrl } from '../../api/userApi';
 import StudentLayout from './StudentLayout';
 
 export default function StudentProfile() {
     const [isEditing, setIsEditing] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [user, setUser] = useState<any>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const [formData, setFormData] = useState({
         name: '',
         bio: '',
@@ -41,7 +46,8 @@ export default function StudentProfile() {
                 const mappedUser = {
                     ...userData,
                     bio: userData.bio || '',
-                    phone: userData.phoneNumber || ''
+                    phone: userData.phoneNumber || '',
+                    profilePic: userData.profilePicPath || ''
                 };
 
                 setUser(mappedUser);
@@ -66,6 +72,18 @@ export default function StudentProfile() {
         // Bangladesh phone number pattern: +880 followed by 10 digits
         const phoneRegex = /^\+880\s?1[3-9]\d{8}$/;
         return phoneRegex.test(phone.replace(/\s/g, ''));
+    };
+
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setImageFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
     };
 
     const handleSave = async () => {
@@ -95,8 +113,8 @@ export default function StudentProfile() {
                 role: 'STUDENT'
             };
 
-            // Call API
-            const updatedData = await updateUserProfile(userId, payload);
+            // Call API with image file
+            const updatedData = await updateUserProfile(userId, payload, imageFile);
             console.log('Profile updated:', updatedData);
 
             // Update localStorage with new data
@@ -104,12 +122,14 @@ export default function StudentProfile() {
                 ...parsed,
                 ...updatedData,
                 bio: updatedData.bio || '',
-                phone: updatedData.phoneNumber || ''
+                phone: updatedData.phoneNumber || '',
+                profilePic: updatedData.profilePicPath || ''
             };
 
             localStorage.setItem('currentUser', JSON.stringify(updatedUser));
             setUser(updatedUser);
             setIsEditing(false);
+            setImagePreview(null);
             toast.success('Profile updated successfully!');
         } catch (error: any) {
             console.error('Error updating profile:', error);
@@ -179,6 +199,30 @@ export default function StudentProfile() {
                         </CardHeader>
                         <CardContent>
                             <form className="space-y-6">
+                                <div className="flex flex-col items-center gap-4 mb-6">
+                                    <div className="relative group">
+                                        <Avatar
+                                            name={formData.name || user.name}
+                                            src={imagePreview || getProfileImageUrl(user.profilePic)}
+                                            size="100"
+                                            round={true}
+                                            className="cursor-pointer shadow-md transition-opacity group-hover:opacity-90"
+                                            onClick={() => fileInputRef.current?.click()}
+                                        />
+                                        <div className="absolute bottom-0 right-0 bg-blue-600 p-2 rounded-full text-white cursor-pointer hover:bg-blue-700 transition-colors shadow-sm" onClick={() => fileInputRef.current?.click()}>
+                                            <Camera className="size-4" />
+                                        </div>
+                                    </div>
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={handleImageChange}
+                                    />
+                                    <p className="text-sm text-muted-foreground">Click image to upload new picture</p>
+                                </div>
+
                                 <div className="space-y-2">
                                     <Label htmlFor="name">Full Name</Label>
                                     <Input
@@ -247,8 +291,13 @@ export default function StudentProfile() {
                         <Card className="border-2">
                             <CardContent className="pt-6">
                                 <div className="flex items-start gap-6">
-                                    <div className="size-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
-                                        {user.name?.charAt(0).toUpperCase()}
+                                    <div className="rounded-full flex items-center justify-center shadow-lg">
+                                        <Avatar
+                                            name={user.name}
+                                            src={getProfileImageUrl(user.profilePic)}
+                                            size="80"
+                                            round={true}
+                                        />
                                     </div>
                                     <div className="flex-1">
                                         <h2 className="text-2xl font-bold mb-1">{user.name}</h2>
