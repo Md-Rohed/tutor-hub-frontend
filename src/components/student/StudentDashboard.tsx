@@ -31,7 +31,7 @@ export default function StudentDashboard() {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid md:grid-cols-3 gap-4">
+        {/* <div className="grid md:grid-cols-3 gap-4">
           <Card>
             <CardHeader className="pb-3">
               <CardDescription>Available Tutors</CardDescription>
@@ -52,7 +52,7 @@ export default function StudentDashboard() {
               <CardTitle className="text-3xl">120+</CardTitle>
             </CardHeader>
           </Card>
-        </div>
+        </div> */}
 
         {/* Quick Actions */}
         <div className="grid md:grid-cols-3 gap-6">
