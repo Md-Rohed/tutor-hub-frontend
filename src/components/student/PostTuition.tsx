@@ -9,14 +9,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { FileText, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import ReactSelect from 'react-select';
+import { postTuitionRequirement } from '../../api/userApi';
 
 const subjects = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'Computer Science', 'Sinhala', 'History', 'Geography'];
 const areas = ['Colombo', 'Kandy', 'Galle', 'Negombo', 'Gampaha', 'Kurunegala', 'Matara', 'Anuradhapura'];
-const preferredTimes = ['Weekday Mornings', 'Weekday Afternoons', 'Weekday Evenings', 'Weekends', 'Flexible'];
+const preferredTimes = ['Mornings', 'Afternoons', 'Evenings', 'Flexible'];
 
 export default function PostTuition() {
   const [formData, setFormData] = useState({
-    subject: '',
+    subjects: [] as string[],
     area: '',
     preferredTime: '',
     mode: 'online',
@@ -25,34 +27,54 @@ export default function PostTuition() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.subject || !formData.area || !formData.preferredTime || !formData.studentLevel) {
+    if (formData.subjects.length === 0 || !formData.area || !formData.preferredTime || !formData.studentLevel) {
       toast.error('Please fill in all required fields');
       return;
     }
 
-    // Save to localStorage (mock backend)
-    const existingPosts = JSON.parse(localStorage.getItem('tuitionPosts') || '[]');
-    const newPost = {
-      id: Date.now(),
-      ...formData,
-      studentName: JSON.parse(localStorage.getItem('currentUser') || '{}').name,
-      postedDate: new Date().toISOString(),
-      status: 'active'
-    };
-    existingPosts.push(newPost);
-    localStorage.setItem('tuitionPosts', JSON.stringify(existingPosts));
+    try {
+      setIsLoading(true);
+      const currentUserStr = localStorage.getItem('currentUser');
+      if (!currentUserStr) {
+        toast.error('Please login to post a requirement');
+        return;
+      }
+      const currentUser = JSON.parse(currentUserStr);
 
-    toast.success('Tuition requirement posted successfully!');
-    setSubmitted(true);
+      // Map to API format
+      const apiPayload = {
+        user: {
+          id: currentUser.id
+        },
+        tutorInfo: {
+          subjects: formData.subjects,
+          studentLevel: formData.studentLevel,
+          availableAreas: [formData.area],
+          preferredTimeForTutoring: [formData.preferredTime],
+          tutionModes: formData.mode === 'both' ? ['Online', 'Home'] : [formData.mode === 'online' ? 'Online' : 'Home'],
+          addtionalDetails: formData.description || "No additional details"
+        }
+      };
+
+      await postTuitionRequirement(apiPayload);
+      toast.success('Tuition requirement posted successfully!');
+      setSubmitted(true);
+    } catch (error: any) {
+      console.error('Error posting tuition:', error);
+      toast.error(error.message || 'Failed to post tuition requirement');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handlePostAnother = () => {
     setFormData({
-      subject: '',
+      subjects: [],
       area: '',
       preferredTime: '',
       mode: 'online',
@@ -112,19 +134,16 @@ export default function PostTuition() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="subject">Subject *</Label>
-                  <Select value={formData.subject} onValueChange={(value) => setFormData({ ...formData, subject: value })}>
-                    <SelectTrigger id="subject">
-                      <SelectValue placeholder="Select subject" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {subjects.map(subject => (
-                        <SelectItem key={subject} value={subject}>
-                          {subject}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="subject">Subjects * (Multi-select)</Label>
+                  <ReactSelect
+                    isMulti
+                    options={subjects.map(s => ({ value: s, label: s }))}
+                    value={formData.subjects.map(s => ({ value: s, label: s }))}
+                    onChange={(selected: any) => setFormData({ ...formData, subjects: selected ? selected.map((s: any) => s.value) : [] })}
+                    placeholder="Select subjects..."
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -146,18 +165,12 @@ export default function PostTuition() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="area">Area *</Label>
-                  <Select value={formData.area} onValueChange={(value) => setFormData({ ...formData, area: value })}>
-                    <SelectTrigger id="area">
-                      <SelectValue placeholder="Select area" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {areas.map(area => (
-                        <SelectItem key={area} value={area}>
-                          {area}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="area"
+                    placeholder="Enter your area"
+                    value={formData.area}
+                    onChange={(e) => setFormData({ ...formData, area: e.target.value })}
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -213,8 +226,8 @@ export default function PostTuition() {
               </div>
 
               <div className="flex gap-2">
-                <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
-                  Post Requirement
+                <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={isLoading}>
+                  {isLoading ? 'Posting...' : 'Post Requirement'}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => window.history.back()}>
                   Cancel
