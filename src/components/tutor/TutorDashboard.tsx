@@ -14,7 +14,7 @@ export default function TutorDashboard() {
       navigate('/login');
     } else {
       const user = JSON.parse(currentUser);
-      if (user.role !== 'tutor') {
+      if (user.role?.toLowerCase() !== 'tutor') {
         navigate('/login');
       }
     }
@@ -38,14 +38,14 @@ export default function TutorDashboard() {
               <CardTitle className="text-3xl">120+</CardTitle>
             </CardHeader>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-3">
               <CardDescription>Applications Sent</CardDescription>
               <CardTitle className="text-3xl">0</CardTitle>
             </CardHeader>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-3">
               <CardDescription>Profile Views</CardDescription>

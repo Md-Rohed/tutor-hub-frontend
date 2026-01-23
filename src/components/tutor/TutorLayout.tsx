@@ -16,7 +16,7 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
     const currentUser = localStorage.getItem('currentUser');
     if (currentUser) {
       const parsed = JSON.parse(currentUser);
-      if (parsed.role !== 'tutor') {
+      if (parsed.role?.toLowerCase() !== 'tutor') {
         navigate('/login');
       }
       setUser(parsed);
@@ -27,7 +27,8 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
 
   const handleLogout = () => {
     localStorage.removeItem('currentUser');
-    navigate('/');
+    localStorage.removeItem('authToken');
+    navigate('/login');
   };
 
   const menuItems = [
@@ -72,11 +73,10 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
                     <button
                       key={item.path}
                       onClick={() => navigate(item.path)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                        isActive
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
                           ? 'bg-blue-600 text-white'
                           : 'hover:bg-gray-100 text-gray-700'
-                      }`}
+                        }`}
                     >
                       <Icon className="size-5" />
                       <span>{item.label}</span>
