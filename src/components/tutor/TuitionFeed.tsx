@@ -18,7 +18,9 @@ export default function TuitionFeed() {
       try {
         setIsLoading(true);
         const posts = await getTuitionPosts();
-        setTuitionPosts(posts);
+        // Filter to show only student posts (where user role is STUDENT)
+        const studentPosts = posts.filter(post => post.user.role === 'STUDENT');
+        setTuitionPosts(studentPosts);
       } catch (error: any) {
         console.error('Error fetching tuition posts:', error);
         toast.error(error.message || 'Failed to load tuition posts');
