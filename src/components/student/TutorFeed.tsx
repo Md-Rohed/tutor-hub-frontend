@@ -98,7 +98,7 @@ export default function TutorFeed() {
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <CardTitle className="flex items-center gap-2 flex-wrap">
-                          <span>Tutor: {post.user.name}</span>
+                          <span>{post.user.name}</span>
                           {post.tutorInfo.subjects.map(subject => (
                             <Badge key={subject} className="bg-green-100 text-green-700 hover:bg-green-100">
                               {subject}
