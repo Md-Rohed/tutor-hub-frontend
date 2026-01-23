@@ -7,13 +7,15 @@ import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { GraduationCap, UserCircle, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
+import { registerUser } from '../api/userApi';
 
 export default function Register() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialRole = searchParams.get('role') || 'student';
-  
+
   const [role, setRole] = useState<'student' | 'tutor'>(initialRole as 'student' | 'tutor');
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,9 +27,9 @@ export default function Register() {
     area: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.password) {
       toast.error('Please fill in all required fields');
       return;
@@ -38,21 +40,45 @@ export default function Register() {
       return;
     }
 
-    // Mock registration
-    const user = {
-      id: Date.now(),
-      ...formData,
-      role
-    };
+    setIsLoading(true);
 
-    localStorage.setItem('currentUser', JSON.stringify(user));
-    toast.success('Registration successful!');
-    
-    // Redirect based on role
-    if (role === 'student') {
-      navigate('/student/dashboard');
-    } else {
-      navigate('/tutor/dashboard');
+    try {
+      // Prepare payload based on role
+      const payload: any = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        role: role === 'tutor' ? 'TUTOR' : 'STUDENT',
+      };
+
+      // Add tutor-specific information if role is tutor
+      if (role === 'tutor') {
+        payload.tutorInfo = {
+          subjects: formData.subjects.split(',').map(s => s.trim()),
+          experienceInYears: parseInt(formData.experience) || 0,
+          qualifications: formData.qualification.split(',').map(q => q.trim()),
+          availableAreas: formData.area.split(',').map(a => a.trim()),
+        };
+      }
+
+      // Call the API
+      const response = await registerUser(payload);
+      console.log("Response", response);
+
+      // Store user data in localStorage
+      localStorage.setItem('currentUser', JSON.stringify(response));
+      toast.success('Registration successful!');
+
+      // Redirect based on role
+      if (role === 'student') {
+        navigate('/student/dashboard');
+      } else {
+        navigate('/tutor/dashboard');
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Registration failed. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -79,11 +105,10 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={() => setRole('student')}
-                    className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${
-                      role === 'student' 
-                        ? 'border-blue-600 bg-blue-50' 
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${role === 'student'
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <UserCircle className={`size-8 ${role === 'student' ? 'text-blue-600' : 'text-gray-400'}`} />
                     <span className={role === 'student' ? 'font-semibold' : ''}>Student</span>
@@ -91,11 +116,10 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={() => setRole('tutor')}
-                    className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${
-                      role === 'tutor' 
-                        ? 'border-blue-600 bg-blue-50' 
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${role === 'tutor'
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <BookOpen className={`size-8 ${role === 'tutor' ? 'text-blue-600' : 'text-gray-400'}`} />
                     <span className={role === 'tutor' ? 'font-semibold' : ''}>Tutor</span>
@@ -145,7 +169,7 @@ export default function Register() {
               {role === 'tutor' && (
                 <div className="space-y-4 pt-4 border-t">
                   <h3 className="text-blue-600">Tutor Information</h3>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="subjects">Subjects *</Label>
                     <Input
@@ -192,8 +216,8 @@ export default function Register() {
                 </div>
               )}
 
-              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
-                Create Account
+              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isLoading}>
+                {isLoading ? 'Creating Account...' : 'Create Account'}
               </Button>
 
               <div className="text-center text-sm text-muted-foreground">
