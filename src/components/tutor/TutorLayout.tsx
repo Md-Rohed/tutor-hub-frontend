@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
-import { GraduationCap, FileText, User, LogOut } from 'lucide-react';
+import { GraduationCap, FileText, User, LogOut, PlusCircle, Lock } from 'lucide-react';
 
 interface TutorLayoutProps {
   children: ReactNode;
@@ -33,7 +33,9 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
 
   const menuItems = [
     { path: '/tutor/tuition-feed', label: 'Tuition Feed', icon: FileText },
+    { path: '/tutor/post-tuition', label: 'Post Tuition', icon: PlusCircle },
     { path: '/tutor/profile', label: 'My Profile', icon: User },
+    { path: '/tutor/change-password', label: 'Change Password', icon: Lock },
   ];
 
   if (!user) return null;
@@ -74,8 +76,8 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
                       key={item.path}
                       onClick={() => navigate(item.path)}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
-                          ? 'bg-blue-600 text-white'
-                          : 'hover:bg-gray-100 text-gray-700'
+                        ? 'bg-blue-600 text-white'
+                        : 'hover:bg-gray-100 text-gray-700'
                         }`}
                     >
                       <Icon className="size-5" />
