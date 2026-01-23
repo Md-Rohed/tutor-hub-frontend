@@ -1,53 +1,79 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { GraduationCap } from 'lucide-react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "./ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { GraduationCap } from "lucide-react";
+import { toast } from "sonner";
+import { loginUser } from "../api/userApi";
 
 export default function Login() {
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    email: '',
-    password: ''
+    username: "",
+    password: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!formData.email || !formData.password) {
-      toast.error('Please fill in all fields');
+
+    if (!formData.username || !formData.password) {
+      toast.error("Please fill in all fields");
       return;
     }
 
-    // Mock login - for demo purposes, accept any credentials
-    // Check email pattern to determine role
-    const isStudent = formData.email.toLowerCase().includes('student') || 
-                     !formData.email.toLowerCase().includes('tutor');
-    
-    const mockUser = {
-      id: 1,
-      name: isStudent ? 'John Student' : 'Jane Tutor',
-      email: formData.email,
-      role: isStudent ? 'student' : 'tutor',
-      ...(isStudent ? {} : {
-        subjects: 'Mathematics, Physics',
-        experience: '5 Years',
-        qualification: 'B.Sc in Mathematics',
-        area: 'Colombo'
-      })
-    };
+    setIsLoading(true);
 
-    localStorage.setItem('currentUser', JSON.stringify(mockUser));
-    toast.success('Login successful!');
-    
-    // Redirect based on role
-    if (mockUser.role === 'student') {
-      navigate('/student/dashboard');
-    } else {
-      navigate('/tutor/dashboard');
+    try {
+      // Call the login API
+      const response = await loginUser({
+        username: formData.username,
+        password: formData.password,
+      });
+
+      // Store user data in localStorage
+      console.log("Login: API Response:", response);
+      localStorage.setItem("currentUser", JSON.stringify(response));
+
+      // Store token if provided
+      if (response.token) {
+        localStorage.setItem("authToken", response.token);
+      }
+
+      // Verify storage
+      const stored = localStorage.getItem("currentUser");
+      console.log("Login: Stored in localStorage:", stored);
+      console.log("Login: Parsed stored data:", JSON.parse(stored || "{}"));
+
+      toast.success("Login successful!");
+
+      // Redirect based on role
+      const role = response?.role?.toLowerCase();
+      console.log("Login: Role from response:", response.role);
+      console.log("Login: Role lowercase:", role);
+
+      if (role === "student") {
+        console.log("Login: Navigating to /student/dashboard");
+        navigate("/student/dashboard");
+      } else if (role === "tutor") {
+        console.log("Login: Navigating to /tutor/dashboard");
+        navigate("/tutor/dashboard");
+      } else {
+        console.log("Login: Role not recognized, navigating to /");
+        navigate("/");
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Login failed. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -69,13 +95,15 @@ export default function Login() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="username">Username/Email</Label>
                   <Input
-                    id="email"
-                    type="email"
+                    id="username"
+                    type="text"
                     placeholder="your.email@example.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    value={formData.username}
+                    onChange={(e) =>
+                      setFormData({ ...formData, username: e.target.value })
+                    }
                     required
                   />
                 </div>
@@ -87,38 +115,27 @@ export default function Login() {
                     type="password"
                     placeholder="Enter your password"
                     value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, password: e.target.value })
+                    }
                     required
                   />
                 </div>
               </div>
 
-              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700">
-                Login
+              <Button
+                type="submit"
+                className="w-full bg-blue-600 hover:bg-blue-700"
+                disabled={isLoading}
+              >
+                {isLoading ? "Logging in..." : "Login"}
               </Button>
 
-              <div className="space-y-4">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Demo Credentials</span>
-                  </div>
-                </div>
-                
-                <div className="text-sm text-muted-foreground bg-blue-50 p-3 rounded-lg space-y-1">
-                  <div>Student: Use any email with "student" in it</div>
-                  <div>Tutor: Use any email with "tutor" in it</div>
-                  <div className="text-xs italic mt-2">Password: Any value</div>
-                </div>
-              </div>
-
               <div className="text-center text-sm text-muted-foreground">
-                Don't have an account?{' '}
+                Don't have an account?{" "}
                 <button
                   type="button"
-                  onClick={() => navigate('/register')}
+                  onClick={() => navigate("/register")}
                   className="text-blue-600 hover:underline"
                 >
                   Register here
