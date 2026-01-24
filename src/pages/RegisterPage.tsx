@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { register, isAuthenticated } = useAuth();
-  
+
   const [role, setRole] = useState<'student' | 'tutor'>(
     (searchParams.get('role') as 'student' | 'tutor') || 'student'
   );
@@ -36,7 +36,7 @@ export default function RegisterPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.password) {
       toast.error('Please fill in all required fields');
       return;
@@ -173,7 +173,7 @@ export default function RegisterPage() {
                     <Label htmlFor="area">Area</Label>
                     <Input
                       id="area"
-                      placeholder="e.g., Colombo"
+                      placeholder="e.g., Dhaka, Bangladesh"
                       value={formData.area}
                       onChange={(e) => setFormData({ ...formData, area: e.target.value })}
                       required={role === 'tutor'}

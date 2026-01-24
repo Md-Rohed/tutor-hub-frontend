@@ -2,6 +2,8 @@ import { ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { GraduationCap, Users, Search, FileText, LogOut, User, Lock } from 'lucide-react';
+import Avatar from 'react-avatar';
+import { getProfileImageUrl } from '../../api/userApi';
 
 interface StudentLayoutProps {
   children: ReactNode;
@@ -54,11 +56,35 @@ export default function StudentLayout({ children }: StudentLayoutProps) {
             <span className="text-2xl font-semibold">TutorHub</span>
             <span className="ml-4 text-sm text-muted-foreground hidden sm:inline">Student Portal</span>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground hidden sm:inline">
-              Welcome, {user.name}
-            </span>
-            <Button onClick={handleLogout} variant="outline" size="sm">
+          <div className="flex items-center justify-between gap-4">
+            {/* Left: user */}
+            <div className="flex items-center gap-3">
+              <Avatar
+                name={user.name}
+                src={getProfileImageUrl(user.profilePicPath)}
+                size="40"
+                round={true}
+                className="ring-2 ring-gray-200"
+              />
+
+              <div className="leading-tight">
+                <p className="text-xs text-muted-foreground">Welcome back</p>
+                <p className="text-sm font-semibold text-foreground">{user.name}</p>
+              </div>
+
+              {/* optional small badge */}
+              {/* <span className="hidden sm:inline-flex rounded-full border bg-gray-50 px-2 py-0.5 text-[11px] text-gray-700">
+      Student
+    </span> */}
+            </div>
+
+            {/* Right: action */}
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              size="sm"
+              className="h-9 rounded-full px-4"
+            >
               <LogOut className="size-4 mr-2" />
               Logout
             </Button>
