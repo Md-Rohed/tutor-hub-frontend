@@ -190,29 +190,45 @@ export default function PostTuition() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label>Mode *</Label>
-                <RadioGroup value={formData.mode} onValueChange={(value) => setFormData({ ...formData, mode: value })}>
-                  <div className="flex items-center space-x-2">
+              <div className="space-y-3 max-w-2xl">
+                <Label className="text-sm font-medium">Mode *</Label>
+
+                <RadioGroup
+                  value={formData.mode}
+                  onValueChange={(value) =>
+                    setFormData({ ...formData, mode: value })
+                  }
+                  className="space-y-2"
+                >
+                  {/* Online */}
+                  <label
+                    htmlFor="online"
+                    className="flex items-center gap-3 rounded-md border p-3 cursor-pointer hover:bg-gray-50"
+                  >
                     <RadioGroupItem value="online" id="online" />
-                    <Label htmlFor="online" className="font-normal cursor-pointer">
-                      Online Classes
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
+                    <span className="text-sm">Online Classes</span>
+                  </label>
+
+                  {/* Home */}
+                  <label
+                    htmlFor="home"
+                    className="flex items-center gap-3 rounded-md border p-3 cursor-pointer hover:bg-gray-50"
+                  >
                     <RadioGroupItem value="home" id="home" />
-                    <Label htmlFor="home" className="font-normal cursor-pointer">
-                      Home Visit
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
+                    <span className="text-sm">Home Visit</span>
+                  </label>
+
+                  {/* Both */}
+                  <label
+                    htmlFor="both"
+                    className="flex items-center gap-3 rounded-md border p-3 cursor-pointer hover:bg-gray-50"
+                  >
                     <RadioGroupItem value="both" id="both" />
-                    <Label htmlFor="both" className="font-normal cursor-pointer">
-                      Either Online or Home
-                    </Label>
-                  </div>
+                    <span className="text-sm">Either Online or Home</span>
+                  </label>
                 </RadioGroup>
               </div>
+
 
               <div className="space-y-2">
                 <Label htmlFor="description">Additional Details (Optional)</Label>

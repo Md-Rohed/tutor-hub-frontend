@@ -19,7 +19,7 @@ export default function PostTuitionPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.subject || !formData.area || !formData.preferredTime) {
       toast.error('Please fill in all fields');
       return;
@@ -27,7 +27,7 @@ export default function PostTuitionPage() {
 
     // In a real app, this would be sent to the backend
     toast.success('Tuition requirement posted successfully!');
-    
+
     // Reset form
     setFormData({
       subject: '',

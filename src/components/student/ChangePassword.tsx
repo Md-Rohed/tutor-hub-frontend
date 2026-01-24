@@ -32,8 +32,8 @@ export default function ChangePassword() {
             return;
         }
 
-        if (newPassword.length < 6) {
-            toast.error('Password must be at least 6 characters long');
+        if (newPassword.length < 8) {
+            toast.error('Password must be at least 8 characters long');
             return;
         }
 
@@ -83,49 +83,60 @@ export default function ChangePassword() {
                             {/* New Password */}
                             <div className="space-y-2">
                                 <Label htmlFor="newPassword">New Password *</Label>
-                                <div className="relative">
-                                    <Input
-                                        id="newPassword"
-                                        type={showNewPassword ? 'text' : 'password'}
-                                        placeholder="Enter new password"
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        className="pr-10"
-                                    />
+
+                                <div className="flex items-center rounded-md border bg-gray-100 overflow-hidden">
                                     <button
                                         type="button"
                                         onClick={() => setShowNewPassword(!showNewPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                        className="h-10 px-3 flex items-center justify-center border-r text-muted-foreground hover:text-foreground"
+                                        aria-label="Toggle password visibility"
                                     >
                                         {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                                     </button>
+
+                                    <Input
+                                        id="newPassword"
+                                        type={showNewPassword ? "text" : "password"}
+                                        placeholder="Enter new password"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                                    />
                                 </div>
+
                                 <p className="text-sm text-muted-foreground">
-                                    Password must be at least 6 characters long
+                                    Password must be at least 8 characters long
                                 </p>
                             </div>
+
+
 
                             {/* Confirm Password */}
                             <div className="space-y-2">
                                 <Label htmlFor="confirmPassword">Confirm New Password *</Label>
-                                <div className="relative">
-                                    <Input
-                                        id="confirmPassword"
-                                        type={showConfirmPassword ? 'text' : 'password'}
-                                        placeholder="Confirm new password"
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                        className="pr-10"
-                                    />
+
+                                <div className="flex items-center rounded-md border bg-gray-100 overflow-hidden">
                                     <button
                                         type="button"
                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                        className="h-10 px-3 flex items-center justify-center border-r text-muted-foreground hover:text-foreground"
+                                        aria-label="Toggle password visibility"
                                     >
                                         {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                                     </button>
+
+                                    <Input
+                                        id="confirmPassword"
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        placeholder="Confirm new password"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                                    />
                                 </div>
                             </div>
+
+
 
                             <Button
                                 type="submit"

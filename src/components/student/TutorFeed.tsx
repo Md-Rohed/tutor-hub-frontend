@@ -124,14 +124,36 @@ export default function TutorFeed() {
                         <Clock className="size-4 text-muted-foreground" />
                         <span>{post.tutorInfo.preferredTimeForTutoring.join(', ')}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        {getModeIcon(post.tutorInfo.tutionModes)}
-                        <span>{getModeText(post.tutorInfo.tutionModes)}</span>
+                      <div className="flex items-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700">
+                          {/* icon */}
+                          {post.tutorInfo.tutionModes.includes("Online") && post.tutorInfo.tutionModes.includes("Home") ? (
+                            <>
+                              <Monitor className="size-3.5" />
+                              <Home className="size-3.5 -ml-1" />
+                            </>
+                          ) : post.tutorInfo.tutionModes.includes("Online") ? (
+                            <Monitor className="size-3.5" />
+                          ) : post.tutorInfo.tutionModes.includes("Home") ? (
+                            <Home className="size-3.5" />
+                          ) : (
+                            <span className="h-2 w-2 rounded-full bg-gray-400" />
+                          )}
+
+                          {/* text */}
+                          <span>
+                            {post.tutorInfo.tutionModes.includes("Online") && post.tutorInfo.tutionModes.includes("Home")
+                              ? "Flexible"
+                              : post.tutorInfo.tutionModes.includes("Online")
+                                ? "Online"
+                                : post.tutorInfo.tutionModes.includes("Home")
+                                  ? "Home Visit"
+                                  : "Flexible"}
+                          </span>
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Calendar className="size-4 text-muted-foreground" />
-                        <span>ID: {post.id}</span>
-                      </div>
+
+
                     </div>
                     <div className="flex gap-2">
                       <Button

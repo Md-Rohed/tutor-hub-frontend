@@ -98,7 +98,7 @@ export default function TuitionFeed() {
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <CardTitle className="flex items-center gap-2 flex-wrap">
-                          <span>Student: {post.user.name}</span>
+                          <span>{post.user.name}</span>
                           {post.tutorInfo.subjects.map(subject => (
                             <Badge key={subject} className="bg-blue-100 text-blue-700 hover:bg-blue-100">
                               {subject}
@@ -128,10 +128,7 @@ export default function TuitionFeed() {
                         {getModeIcon(post.tutorInfo.tutionModes)}
                         <span>{getModeText(post.tutorInfo.tutionModes)}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Calendar className="size-4 text-muted-foreground" />
-                        <span>ID: {post.id}</span>
-                      </div>
+
                     </div>
                     <div className="flex gap-2">
                       <Button

@@ -195,22 +195,47 @@ export default function PostTuition() {
 
                             {/* Teaching Mode */}
                             <div className="space-y-2">
-                                <Label>Teaching Mode *</Label>
+                                <Label className="text-sm font-medium">Teaching Mode *</Label>
+
                                 <RadioGroup
                                     value={formData.mode}
                                     onValueChange={(value) => setFormData({ ...formData, mode: value })}
+                                    className="flex flex-wrap gap-2"
                                 >
-                                    <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="online" id="online" />
-                                        <Label htmlFor="online" className="font-normal cursor-pointer">Online</Label>
+                                    <div className="flex items-center">
+                                        <RadioGroupItem value="online" id="online" className="peer sr-only" />
+                                        <Label
+                                            htmlFor="online"
+                                            className="cursor-pointer rounded-full border bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700
+                   hover:bg-gray-100 peer-data-[state=checked]:bg-blue-600 peer-data-[state=checked]:text-white
+                   peer-data-[state=checked]:border-blue-600"
+                                        >
+                                            Online
+                                        </Label>
                                     </div>
-                                    <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="home" id="home" />
-                                        <Label htmlFor="home" className="font-normal cursor-pointer">Home Visit</Label>
+
+                                    <div className="flex items-center">
+                                        <RadioGroupItem value="home" id="home" className="peer sr-only" />
+                                        <Label
+                                            htmlFor="home"
+                                            className="cursor-pointer rounded-full border bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700
+                   hover:bg-gray-100 peer-data-[state=checked]:bg-blue-600 peer-data-[state=checked]:text-white
+                   peer-data-[state=checked]:border-blue-600"
+                                        >
+                                            Home Visit
+                                        </Label>
                                     </div>
-                                    <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="both" id="both" />
-                                        <Label htmlFor="both" className="font-normal cursor-pointer">Both</Label>
+
+                                    <div className="flex items-center">
+                                        <RadioGroupItem value="both" id="both" className="peer sr-only" />
+                                        <Label
+                                            htmlFor="both"
+                                            className="cursor-pointer rounded-full border bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700
+                   hover:bg-gray-100 peer-data-[state=checked]:bg-blue-600 peer-data-[state=checked]:text-white
+                   peer-data-[state=checked]:border-blue-600"
+                                        >
+                                            Both
+                                        </Label>
                                     </div>
                                 </RadioGroup>
                             </div>

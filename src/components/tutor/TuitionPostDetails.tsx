@@ -59,7 +59,7 @@ export default function TuitionPostDetails() {
                 <div className="flex flex-col gap-2">
                     <h1 className="text-3xl font-bold">Tuition Requirement Details</h1>
                     <p className="text-muted-foreground">
-                        Post ID: {post.id} • Posted by {post.user.name}
+                        • Posted by {post.user.name}
                     </p>
                 </div>
 
@@ -87,16 +87,17 @@ export default function TuitionPostDetails() {
                                 </div>
                             </div>
 
-                            <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-6 flex flex-col items-center sm:items-start sm:flex-row justify-between gap-4">
-                                <div>
-                                    <p className="text-sm text-blue-700 font-semibold mb-1">Contact Number</p>
-                                    <p className="text-2xl font-black text-blue-900 flex items-center gap-2">
-                                        <Phone className="size-6" />
+
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 border-2 border-green-200 rounded-lg p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                                <div className="text-center sm:text-left">
+                                    <p className="text-sm text-green-700 font-semibold mb-1">Ready to Connect?</p>
+                                    <p className="text-lg font-bold text-green-900">
                                         {post.user.phoneNumber}
                                     </p>
                                 </div>
+
                                 <Button
-                                    className="bg-blue-600 hover:bg-blue-700 h-full"
+                                    className="bg-green-600 hover:bg-green-700 shadow-md transition-all hover:shadow-lg"
                                     size="lg"
                                     onClick={() => {
                                         navigator.clipboard.writeText(post.user.phoneNumber);
@@ -107,6 +108,8 @@ export default function TuitionPostDetails() {
                                     Copy Number
                                 </Button>
                             </div>
+
+
 
                             {post.user.bio && (
                                 <div>
