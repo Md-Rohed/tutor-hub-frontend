@@ -47,7 +47,7 @@ export default function TuitionPostDetails() {
 
     return (
         <TutorLayout>
-            <div className="max-w-4xl mx-auto space-y-6">
+            <div className="mx-auto space-y-6">
                 <Button
                     variant="ghost"
                     onClick={() => navigate('/tutor/tuition-feed')}

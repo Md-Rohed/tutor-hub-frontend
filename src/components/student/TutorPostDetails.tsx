@@ -4,9 +4,10 @@ import StudentLayout from './StudentLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { BookOpen, MapPin, Clock, Phone, Mail, User, ArrowLeft } from 'lucide-react';
+import { BookOpen, MapPin, Clock, Phone, Mail, User, ArrowLeft, GraduationCap } from 'lucide-react';
 import { toast } from 'sonner';
-import { getTuitionPostById, TuitionPost } from '../../api/userApi';
+import { getTuitionPostById, TuitionPost, getProfileImageUrl } from '../../api/userApi';
+import Avatar from 'react-avatar';
 
 export default function TutorPostDetails() {
     const { id } = useParams();
@@ -47,56 +48,93 @@ export default function TutorPostDetails() {
 
     return (
         <StudentLayout>
-            <div className="max-w-4xl mx-auto space-y-6">
+            <div className="mx-auto space-y-6">
                 <Button
                     variant="ghost"
                     onClick={() => navigate('/student/tutors')}
-                    className="mb-4"
+                    className="mb-2 hover:bg-gray-100"
                 >
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back to Tutors
                 </Button>
 
-                <div className="flex flex-col gap-2">
-                    <h1 className="text-3xl font-bold">Tutor Details</h1>
-                    <p className="text-muted-foreground">
-                        Post ID: {post.id} • Posted by {post.user.name}
-                    </p>
-                </div>
+                {/* Hero Section with Tutor Profile */}
+                <Card className="border-2 shadow-lg">
+                    <CardContent className="pt-6">
+                        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                            <div className="flex-shrink-0">
+                                <Avatar
+                                    name={post.user.name}
+                                    src={getProfileImageUrl(post.user.profilePicPath)}
+                                    size="100"
+                                    round={true}
+                                    className="shadow-md"
+                                />
+                            </div>
+                            <div className="flex-1 text-center sm:text-left">
+                                <h1 className="text-3xl font-bold mb-2">{post.user.name}</h1>
+                                <div className="flex flex-wrap gap-2 justify-center sm:justify-start mb-4">
+                                    {post.tutorInfo.subjects.slice(0, 3).map(subject => (
+                                        <Badge key={subject} className="bg-blue-100 text-blue-700 hover:bg-blue-100 text-sm px-3 py-1">
+                                            {subject}
+                                        </Badge>
+                                    ))}
+                                    {post.tutorInfo.subjects.length > 3 && (
+                                        <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 text-sm px-3 py-1">
+                                            +{post.tutorInfo.subjects.length - 3} more
+                                        </Badge>
+                                    )}
+                                </div>
+                                {post.user.bio && (
+                                    <p className="text-muted-foreground text-sm leading-relaxed bg-gray-50 p-4 rounded-lg">
+                                        {post.user.bio}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
 
                 <div className="grid gap-6">
-                    {/* Tutor Information */}
-                    <Card>
+                    {/* Contact Information */}
+                    <Card className="border-2 shadow-md">
                         <CardHeader>
                             <CardTitle className="text-xl flex items-center gap-2">
-                                <User className="size-6 text-blue-600" />
-                                Tutor Information
+                                <Phone className="size-6 text-blue-600" />
+                                Contact Information
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="grid md:grid-cols-2 gap-4">
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Name</p>
-                                    <p className="font-semibold text-lg">{post.user.name}</p>
+                                <div className="flex items-center gap-3">
+                                    <div className="size-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                        <Mail className="size-5 text-blue-600" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Email</p>
+                                        <p className="font-medium text-sm break-all">{post.user.email}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Email</p>
-                                    <p className="font-medium flex items-center gap-2">
-                                        <Mail className="size-4" />
-                                        {post.user.email}
-                                    </p>
+
+                                <div className="flex items-center gap-3">
+                                    <div className="size-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <Phone className="size-5 text-green-600" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Phone</p>
+                                        <p className="font-medium">{post.user.phoneNumber}</p>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="bg-green-50 border-2 border-green-200 rounded-lg p-6 flex flex-col items-center sm:items-start sm:flex-row justify-between gap-4">
-                                <div>
-                                    <p className="text-sm text-green-700 font-semibold mb-1">Contact Number</p>
-                                    <p className="text-2xl font-black text-green-900 flex items-center gap-2">
-                                        <Phone className="size-6" />
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 border-2 border-green-200 rounded-lg p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                                <div className="text-center sm:text-left">
+                                    <p className="text-sm text-green-700 font-semibold mb-1">Ready to Connect?</p>
+                                    <p className="text-lg font-bold text-green-900">
                                         {post.user.phoneNumber}
                                     </p>
                                 </div>
                                 <Button
-                                    className="bg-green-600 hover:bg-green-700 h-full"
+                                    className="bg-green-600 hover:bg-green-700 shadow-md transition-all hover:shadow-lg"
                                     size="lg"
                                     onClick={() => {
                                         navigator.clipboard.writeText(post.user.phoneNumber);
@@ -107,18 +145,11 @@ export default function TutorPostDetails() {
                                     Copy Number
                                 </Button>
                             </div>
-
-                            {post.user.bio && (
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Bio</p>
-                                    <p className="font-medium bg-gray-50 p-4 rounded-md">{post.user.bio}</p>
-                                </div>
-                            )}
                         </CardContent>
                     </Card>
 
                     {/* Teaching Details */}
-                    <Card>
+                    <Card className="border-2 shadow-md">
                         <CardHeader>
                             <CardTitle className="text-xl flex items-center gap-2">
                                 <BookOpen className="size-6 text-blue-600" />
@@ -127,10 +158,11 @@ export default function TutorPostDetails() {
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div>
-                                <p className="text-sm text-muted-foreground mb-2">Subjects</p>
+                                <p className="text-sm text-muted-foreground mb-3 font-semibold">Subjects Offered</p>
                                 <div className="flex flex-wrap gap-2">
                                     {post.tutorInfo.subjects.map(subject => (
-                                        <Badge key={subject} className="bg-green-100 text-green-700 hover:bg-green-100 text-md px-3 py-1">
+                                        <Badge key={subject} className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 hover:from-blue-200 hover:to-indigo-200 text-sm px-4 py-1.5 shadow-sm">
+                                            <BookOpen className="size-3 mr-1" />
                                             {subject}
                                         </Badge>
                                     ))}
@@ -138,10 +170,19 @@ export default function TutorPostDetails() {
                             </div>
 
                             <div className="grid md:grid-cols-2 gap-6">
-                                <div className="space-y-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="size-10 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+                                        <GraduationCap className="size-5 text-purple-600" />
+                                    </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground">Student Level</p>
                                         <p className="font-semibold text-lg">{post.tutorInfo.studentLevel}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3">
+                                    <div className="size-10 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                                        <BookOpen className="size-5 text-orange-600" />
                                     </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground">Teaching Mode</p>
@@ -153,29 +194,33 @@ export default function TutorPostDetails() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-4">
-                                    <div>
-                                        <p className="text-sm text-muted-foreground mb-1">Available Areas</p>
-                                        <div className="flex items-center gap-2">
-                                            <MapPin className="size-5 text-muted-foreground" />
-                                            <span className="font-medium">{post.tutorInfo.availableAreas.join(', ')}</span>
-                                        </div>
+                                <div className="flex items-start gap-3">
+                                    <div className="size-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <MapPin className="size-5 text-green-600" />
                                     </div>
-
                                     <div>
-                                        <p className="text-sm text-muted-foreground mb-1">Preferred Time</p>
-                                        <div className="flex items-center gap-2">
-                                            <Clock className="size-5 text-muted-foreground" />
-                                            <span className="font-medium">{post.tutorInfo.preferredTimeForTutoring.join(', ')}</span>
-                                        </div>
+                                        <p className="text-sm text-muted-foreground">Available Areas</p>
+                                        <p className="font-medium">{post.tutorInfo.availableAreas.join(', ')}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3">
+                                    <div className="size-10 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                                        <Clock className="size-5 text-indigo-600" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Preferred Time</p>
+                                        <p className="font-medium">{post.tutorInfo.preferredTimeForTutoring.join(', ')}</p>
                                     </div>
                                 </div>
                             </div>
 
                             {post.tutorInfo.addtionalDetails && (
-                                <div>
-                                    <p className="text-sm text-muted-foreground mb-2">Additional Details</p>
-                                    <p className="font-medium bg-gray-50 p-4 rounded-lg border">{post.tutorInfo.addtionalDetails}</p>
+                                <div className="pt-4 border-t">
+                                    <p className="text-sm text-muted-foreground mb-2 font-semibold">Additional Details</p>
+                                    <p className="font-medium bg-gradient-to-r from-gray-50 to-slate-50 p-4 rounded-lg border shadow-sm leading-relaxed">
+                                        {post.tutorInfo.addtionalDetails}
+                                    </p>
                                 </div>
                             )}
                         </CardContent>

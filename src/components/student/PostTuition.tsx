@@ -112,7 +112,7 @@ export default function PostTuition() {
 
   return (
     <StudentLayout>
-      <div className="space-y-6 max-w-3xl">
+      <div className="space-y-6">
         <div>
           <h1>Post Tuition Requirement</h1>
           <p className="text-muted-foreground mt-2">

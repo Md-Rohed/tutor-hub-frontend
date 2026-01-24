@@ -60,7 +60,7 @@ export default function ChangePassword() {
 
     return (
         <TutorLayout>
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="mx-auto space-y-6">
                 <div>
                     <h1>Change Password</h1>
                     <p className="text-muted-foreground mt-2">

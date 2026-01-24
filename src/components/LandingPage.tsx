@@ -31,15 +31,15 @@ export default function LandingPage() {
             Connect students with qualified tutors. Post tuition requirements or find teaching opportunities all in one place.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px]"
               onClick={() => navigate('/register?role=student')}
             >
               Register as Student
             </Button>
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               variant="outline"
               className="border-blue-600 text-blue-600 hover:bg-blue-50 min-w-[200px]"
               onClick={() => navigate('/register?role=tutor')}
@@ -97,7 +97,7 @@ export default function LandingPage() {
       </section>
 
       {/* Stats Section */}
-      <section className="bg-blue-600 text-white py-16 px-4">
+      {/* <section className="bg-blue-600 text-white py-16 px-4">
         <div className="container mx-auto max-w-5xl">
           <div className="grid md:grid-cols-3 gap-8 text-center">
             <div>
@@ -117,7 +117,7 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Footer */}
       <footer className="border-t py-8 px-4 bg-gray-50">
